@@ -136,6 +136,10 @@ dialog li { margin: 10px 0; }
   .card-footer { display: none; }
 }
 @media (max-width: 360px) {
+  header { height: 44px; }
+  .intro { margin: 10px 0; }
+  .player { min-height: 44px; }
+  .play { margin-top: 9px; padding-top: 11px; gap: 9px; }
   .intro p { display: none; }
   .intro h1 { font-size: 2.6rem; }
 }
