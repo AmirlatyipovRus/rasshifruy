@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Бросайте кубик и расшифровывайте аббревиатуры. Настольная игра для двоих на одном экране.">
-<title>Расшифруй! — игра для двоих</title>
-<link rel="stylesheet" href="style.css">
-<script src="game.js" defer></script>
+<meta name="description" content="Бросайте кубик и расшифровывайте аббревиатуры. Настольная игра для компании на одном экране.">
+<title>Расшифруй! — игра для компании</title>
+<link rel="stylesheet" href="style.css?v=2">
+<script src="game.js?v=2" defer></script>
 </head>
 <body>
 <div class="table">
@@ -19,11 +19,7 @@
     <h1>Расшифруй<span>!</span></h1>
     <p>Брось кубик. Назови расшифровку. Забери очко.</p>
   </div>
-  <section class="scoreboard" aria-label="Счёт">
-    <div class="player amber active" id="player0"><i></i><span>Игрок 1<small>Ходит</small></span><strong id="score0">0</strong></div>
-    <span class="goal">до 5</span>
-    <div class="player coral" id="player1"><i></i><span>Игрок 2<small></small></span><strong id="score1">0</strong></div>
-  </section>
+  <section class="scoreboard" id="scoreboard" aria-label="Счёт"></section>
   <section class="play" aria-label="Игровой стол">
     <div class="deck">
       <article class="card">
@@ -42,7 +38,7 @@
       </div>
     </div>
   </section>
-  <footer><span>Два игрока · Один экран</span><button id="reset" type="button">Начать заново</button></footer>
+  <footer><span>2–6 игроков · Один экран</span><div class="footer-actions"><button id="settings" type="button">Игроки</button><button id="reset" type="button">Начать заново</button></div></footer>
   <div class="sr-only" role="status" id="announcement"></div>
 </main>
 </div>
@@ -52,11 +48,27 @@
     <h2>Как играть</h2>
     <ol>
       <li>Бросьте кубик. Число от 1 до 5 указывает на строку карточки. Если выпало 6, выберите любую строку.</li>
-      <li>Назовите расшифровку вслух и откройте ответ. Второй игрок отмечает, верный ли ответ.</li>
+      <li>Назовите расшифровку вслух и откройте ответ. Остальные игроки решают, засчитать ли ответ.</li>
       <li>За верный ответ — одно очко. Затем карточка меняется, и ход переходит к другому игроку.</li>
     </ol>
     <p><strong>Побеждает тот, кто первым наберёт 5 очков.</strong></p>
     <button class="primary">Понятно</button>
+  </form>
+</dialog>
+<dialog id="setup" aria-labelledby="setup-title">
+  <form id="setup-form">
+    <h2 id="setup-title">Игроки</h2>
+    <label class="setup-field">Количество игроков
+      <select id="player-count">
+        <option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+      </select>
+    </label>
+    <div class="name-fields" id="name-fields"></div>
+    <p id="setup-note" class="setup-note" hidden>Если изменить число игроков, начнётся новая партия.</p>
+    <div class="dialog-buttons">
+      <button class="secondary" id="cancel-setup" type="button">Отмена</button>
+      <button class="primary" id="save-setup" type="submit">Сохранить</button>
+    </div>
   </form>
 </dialog>
 <dialog id="restart">
