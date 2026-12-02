@@ -2,11 +2,12 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="theme-color" content="#183731">
 <meta name="description" content="Бросайте кубик и расшифровывайте аббревиатуры. Настольная игра для компании на одном экране.">
 <title>Расшифруй! — игра для компании</title>
-<link rel="stylesheet" href="style.css?v=2">
-<script src="game.js?v=2" defer></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script src="game.js?v=3" defer></script>
 </head>
 <body>
 <div class="table">
@@ -15,6 +16,43 @@
   <button class="help" id="help" type="button"><span aria-hidden="true">?</span> Как играть</button>
 </header>
 <main>
+<section class="setup" id="setup" aria-labelledby="setup-title">
+  <div class="setup-cover">
+    <h1>Расшифруй<span>!</span></h1>
+    <p>Бросайте кубик и расшифровывайте аббревиатуры. Игра до 5 очков.</p>
+    <div class="setup-props" aria-hidden="true">
+      <div class="deck">
+        <div class="card setup-sample">
+          <div class="card-header">КАРТОЧКА</div>
+          <div class="sample-word">НЛО</div>
+          <div class="sample-word">ДНК</div>
+          <div class="sample-word">КВН</div>
+        </div>
+      </div>
+      <div class="die setup-die"><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></div>
+    </div>
+  </div>
+  <form class="setup-form" id="setup-form">
+    <h2 id="setup-title" tabindex="-1">Кто играет?</h2>
+    <fieldset class="player-count" id="player-count">
+      <legend>Количество игроков</legend>
+      <div class="count-options">
+        <label><input type="radio" name="players" value="2" checked><span>2</span></label>
+        <label><input type="radio" name="players" value="3"><span>3</span></label>
+        <label><input type="radio" name="players" value="4"><span>4</span></label>
+        <label><input type="radio" name="players" value="5"><span>5</span></label>
+        <label><input type="radio" name="players" value="6"><span>6</span></label>
+      </div>
+    </fieldset>
+    <div class="name-fields" id="name-fields"></div>
+    <p id="setup-note" class="setup-note" hidden>Если изменить число игроков, начнётся новая партия.</p>
+    <div class="setup-actions">
+      <button class="primary" id="save-setup" type="submit">Начать игру</button>
+      <button class="setup-back" id="cancel-setup" type="button" hidden>Вернуться к партии</button>
+    </div>
+  </form>
+</section>
+<section class="game" id="game" aria-label="Партия" hidden>
   <div class="intro">
     <h1>Расшифруй<span>!</span></h1>
     <p>Брось кубик. Назови расшифровку. Забери очко.</p>
@@ -40,6 +78,7 @@
   </section>
   <footer><span>2–6 игроков · Один экран</span><div class="footer-actions"><button id="settings" type="button">Игроки</button><button id="reset" type="button">Начать заново</button></div></footer>
   <div class="sr-only" role="status" id="announcement"></div>
+</section>
 </main>
 </div>
 <dialog id="rules">
@@ -53,22 +92,6 @@
     </ol>
     <p><strong>Побеждает тот, кто первым наберёт 5 очков.</strong></p>
     <button class="primary">Понятно</button>
-  </form>
-</dialog>
-<dialog id="setup" aria-labelledby="setup-title">
-  <form id="setup-form">
-    <h2 id="setup-title">Игроки</h2>
-    <label class="setup-field">Количество игроков
-      <select id="player-count">
-        <option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
-      </select>
-    </label>
-    <div class="name-fields" id="name-fields"></div>
-    <p id="setup-note" class="setup-note" hidden>Если изменить число игроков, начнётся новая партия.</p>
-    <div class="dialog-buttons">
-      <button class="secondary" id="cancel-setup" type="button">Отмена</button>
-      <button class="primary" id="save-setup" type="submit">Сохранить</button>
-    </div>
   </form>
 </dialog>
 <dialog id="restart">

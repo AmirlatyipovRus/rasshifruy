@@ -222,7 +222,8 @@ const answer = el('answer');
 const winScore = 5;
 const scoreboard = el('scoreboard');
 const setup = el('setup');
-const countControl = el('player-count');
+const game = el('game');
+const countOptions = [...el('player-count').querySelectorAll('input')];
 const colors = ['#ffc55a', '#ffa78f', '#a8d7f0', '#b9db94', '#e3bdf3', '#f4a8c6'];
 const defaultName = index => 'Игрок ' + (index + 1);
 const defaultNames = [defaultName(0), defaultName(1)];
@@ -426,11 +427,11 @@ function roll() {
     paintDie(face);
     if (face === 6) {
       phase = 'choose';
-      render(!document.querySelector('dialog[open]'));
+      render(!game.hidden && !document.querySelector('dialog[open]'));
     } else {
       selected = face - 1;
       phase = 'guess';
-      render(!document.querySelector('dialog[open]'));
+      render(!game.hidden && !document.querySelector('dialog[open]'));
     }
   }, reduced ? 0 : 520);
 }
@@ -479,48 +480,77 @@ el('restart').addEventListener('close', event => {
 const nameInputs = colors.map((_, index) => {
   const label = document.createElement('label');
   label.className = 'setup-field';
-  label.textContent = defaultName(index);
+  const caption = document.createElement('span');
+  caption.textContent = defaultName(index);
+  const marker = document.createElement('i');
+  marker.style.backgroundColor = colors[index];
+  marker.setAttribute('aria-hidden', 'true');
+  caption.prepend(marker);
+  label.append(caption);
   const input = document.createElement('input');
   input.type = 'text';
   input.maxLength = 24;
   input.autocomplete = 'off';
+  input.enterKeyHint = 'done';
   input.placeholder = defaultName(index);
   label.append(input);
   el('name-fields').append(label);
   return input;
 });
 
+function selectedCount() {
+  return Number(countOptions.find(option => option.checked).value);
+}
+
 function updateSetup() {
-  const count = Number(countControl.value);
+  const count = selectedCount();
+  const editing = phase !== undefined;
   const changingCount = count !== names.length;
   nameInputs.forEach((input, index) => {
     input.parentElement.hidden = index >= count;
     input.disabled = index >= count;
-    input.enterKeyHint = index === count - 1 ? 'done' : 'next';
   });
-  el('setup-note').hidden = !changingCount;
-  el('save-setup').textContent = changingCount ? 'Начать партию' : 'Сохранить';
+  el('setup-note').hidden = !editing || !changingCount;
+  el('cancel-setup').hidden = !editing;
+  el('save-setup').textContent = editing && !changingCount ? 'Сохранить имена' : 'Начать игру';
 }
 
-el('settings').addEventListener('click', () => {
-  countControl.value = names.length;
+function prepareSetup() {
+  countOptions.find(option => Number(option.value) === names.length).checked = true;
   nameInputs.forEach((input, index) => {
     input.value = names[index] === defaultName(index) ? '' : (names[index] ?? '');
   });
   updateSetup();
-  setup.showModal();
+}
+
+function showGame() {
+  setup.hidden = true;
+  game.hidden = false;
+  window.scrollTo(0, 0);
+}
+
+el('settings').addEventListener('click', () => {
+  prepareSetup();
+  game.hidden = true;
+  setup.hidden = false;
+  el('setup-title').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 });
-countControl.addEventListener('change', updateSetup);
-el('cancel-setup').addEventListener('click', () => setup.close());
+el('player-count').addEventListener('change', updateSetup);
+el('cancel-setup').addEventListener('click', () => {
+  showGame();
+  el('settings').focus();
+});
 el('setup-form').addEventListener('submit', event => {
   event.preventDefault();
-  const nextNames = nameInputs.slice(0, Number(countControl.value)).map((input, index) =>
+  const nextNames = nameInputs.slice(0, selectedCount()).map((input, index) =>
     input.value.trim() || defaultName(index));
-  const changingCount = nextNames.length !== names.length;
+  const newGame = phase === undefined || nextNames.length !== names.length;
   names = nextNames;
   saveStorage('abr.players', names);
-  setup.close();
-  if (changingCount) start(event);
-  else render();
+  showGame();
+  if (newGame) start(event);
+  else render(true);
 });
-start();
+
+prepareSetup();
